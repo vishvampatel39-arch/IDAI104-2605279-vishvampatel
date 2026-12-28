@@ -7,13 +7,13 @@ Drawn figures show every move, and a session runs full screen with a clock, so t
 | | |
 |---|---|
 | Live app | https://coachbot-ai-2605279.streamlit.app |
-| Notebook | [notebooks/coachbot_step_by_step.ipynb](notebooks/coachbot_step_by_step.ipynb) |
-| App code | [app.py](app.py) and the [coach](coach) folder |
+| Notebook | [coachbot_step_by_step.ipynb](coachbot_step_by_step.ipynb) |
+| App code | [app.py](app.py) and the files listed in [section 11](#11-files) |
 | Student | Vishvam Patel, registration number 2605279 |
 | School | Udgam School for Children |
 | Course | CRS Artificial Intelligence, Generative A.I, summative assessment, Scenario 2 |
 
-![Start page with the court, the player card, the warm-up and the thirteen features](docs/screenshots/01-home.png)
+![Start page with the court, the player card, the warm-up and the thirteen features](picture-1-start.png)
 
 **Contents:** [1 Problem](#1-the-problem), [2 Research](#2-what-the-research-changed), [3 How it works](#3-how-it-works), [4 The screen](#4-the-screen), [5 Model and settings](#5-model-and-settings), [6 Prompts](#6-the-thirteen-prompts), [7 Tests and results](#7-tests-and-results), [8 Demo](#8-demo-step-by-step), [9 Run and deploy](#9-run-it-and-deploy-it), [10 Limits](#10-what-it-cannot-do), [11 Files](#11-files), [12 References](#12-references)
 
@@ -44,6 +44,28 @@ The aims of the project were:
 * teach eating and drinking enough, without calorie counting,
 * work with no kit, slow internet, ten languages and three reading levels.
 
+### What it is good for
+
+The United Nations count physical activity, good PE and local sport towards three of their goals: health, education and less inequality [22]. CoachBot works on all three.
+
+| Goal | Who is left out today | What CoachBot does |
+|---|---|---|
+| Good health (SDG 3) | Players who train alone, and nobody tells them to stop | Rest days, limits for load, bowling and heat, and no training after a head knock |
+| Quality education (SDG 4) | Pupils whose school has too few hours of PE | Every plan says why: a match link for each day, the reason behind each tactic, the trap in each wrong choice |
+| Less inequality (SDG 10) | Players without money, a gym, fast internet or good English | Costs the player nothing. Sessions with a wall and a bag, food for a small budget, ten languages, any phone |
+
+### What AI adds, and what it risks
+
+47 positions, 13 injuries, 7 ways of eating and 10 languages already make 42,770 different players. No book of plans covers them all. Gemini writes one plan for each of them in a few seconds and can answer the next question about it. That also brings risks. The second column is what the tests showed.
+
+| Risk | What we saw | What the app does about it |
+|---|---|---|
+| Its advice can hurt | Eight of nine answers to a one-line prompt broke a safety rule | Limits in the prompt, checks in code, one repair, then a backup plan |
+| It makes mistakes and sounds sure | Sums that were 15 percent off, a bonus point in kabaddi that does not exist | Code does the sums and holds the rules of each sport and the list of products |
+| It knows some sports better than others | Good answers for football and cricket, weaker ones for kabaddi | Facts about all 47 positions go into the prompt. Any other sport can be typed in |
+| It is used by children | Google may use what is typed on the free tier | No name, school or account, and a warning next to the note field |
+| Players may trust it too much | It cannot see how anyone moves | Training plans name an adult to tell, late comeback stages stay locked, and teachers can open the exact prompt |
+
 ## 2. What the research changed
 
 Each finding below led to a decision in the app. The numbers point to the list at the end.
@@ -52,6 +74,9 @@ Each finding below led to a decision in the app. The numbers point to the list a
 |---|---|
 | Coaching experts did not rate ChatGPT running plans as optimal, but the plans got better when the prompt held more information [4] | The player card, plus facts about 47 positions that go into every prompt |
 | GPT-4 can write exercise plans, but it is not yet a substitute for personal and condition-specific advice [5] | Red flags stop the request before Gemini is asked. The answer is checked by code and names an adult to talk to |
+| Goalkeepers in a youth academy covered about 1,815 m in an endurance run, outfield players 2,220 to 2,280 m. The authors want fitness training to follow the position [23] | Each position has its own match demands, aims and weak spots. A goalkeeper gets sideways power and safe landing, a winger gets sprints and turns |
+| In cricket, fast bowlers sprint twice as often as the other positions, and wicketkeepers rarely sprint [24] | A bowler's week is built on landing and bowling volume, a wicketkeeper's on squats and side steps |
+| Of 498 athletes aged 14 to 21, 40 percent were injured within a year, most often at the ankle (36 percent) and the knee (19 percent). Of those injured, 39 percent were hurt where they had been hurt before [25] | The card asks for old injuries too. A healed knee keeps its list of moves to avoid |
 | Young players need rest days, and training should not grow by more than 10 to 20 percent a week [3] | At least one full rest day in every plan. The weekly check-in never adds more than 10 percent |
 | Minutes times effort is a valid way to measure training load, also for children [6] | The check-in adds up this load and decides on next week before Gemini writes it |
 | A fast bowler aged 14 or 15 should bowl at most 6 overs in a spell and 12 in a day [7] | The bowling limit for the player's age is written into the prompt |
@@ -92,7 +117,7 @@ No name, school or account is asked for. The log keeps the feature, the settings
 
 ### Where the products in the kit guide come from
 
-A language model is good at explaining and bad at remembering which shoe is on sale this year. So Gemini does not pick from memory. [coach/kit.py](coach/kit.py) holds 68 shoes for nine sports, plus shorts, swimwear and small things such as shin guards. They were looked up on the pages of makers and shops in December 2026. Gemini gets the ones that fit the sport, position, ground, budget and size, chooses from them and explains the choice. The checker throws out every name that is not on the list.
+A language model is good at explaining and bad at remembering which shoe is on sale this year. So Gemini does not pick from memory. [kit.py](kit.py) holds 68 shoes for nine sports, plus shorts, swimwear and small things such as shin guards. They were looked up on the pages of makers and shops in December 2026. Gemini gets the ones that fit the sport, position, ground, budget and size, chooses from them and explains the choice. The checker throws out every name that is not on the list.
 
 There are no prices, only lower, middle and higher, because prices change every week. The links open a search, not a shop, and nobody pays to be on the list. Spikes stay off it while a leg injury is healing.
 
@@ -126,7 +151,7 @@ The first version of CoachBot was a form with a long text under it. This one is 
 | Kit guide | Compares shoes, shorts and small things on cards | Families want to see more than one choice |
 | My week | Says how hard a session was and whether it hurt. The weekly check-in reads these numbers | The load is added up by the app, not from memory |
 
-The figures are drawn by code from the angles of the joints ([coach/figures.py](coach/figures.py), 111 moves). There are no stock photos. All parts work with the keyboard, follow the light or dark setting of the phone and stand still for people who switched off motion. The parts are small Streamlit components ([coach/ui](coach/ui)) without extra packages.
+The figures are drawn by code from the angles of the joints ([figures.py](figures.py), 111 moves). There are no stock photos. All parts work with the keyboard, follow the light or dark setting of the phone and stand still for people who switched off motion. The parts are small Streamlit components ([design.html](design.html)) without extra packages.
 
 ## 5. Model and settings
 
@@ -177,8 +202,6 @@ Careful features run cold, creative ones run warm. Top-k is 40 everywhere. The p
 
 Google's playground shows temperature and top-p for Gemma, its open model, and hides them for Gemini 3. So this test ran on `gemma-4-31b-it`, on 28 December 2026, with CoachBot's own rulebook and prompts: a strict plan, a guide with room for ideas and a creative game, each at six settings, two answers per setting, 36 answers in all. *Variety* says how different the two answers are, from 0 (word for word the same) to 100. Google Search cannot be switched off for Gemma there. The other settings are the same as in the rest of the tests.
 
-<img src="results/playground-workout.svg" width="32%" alt="Position workout: score and variety at six settings"> <img src="results/playground-nutrition.svg" width="32%" alt="Seven-day food guide: score and variety at six settings"> <img src="results/playground-drill.svg" width="32%" alt="Three-second decisions: score and variety at six settings">
-
 | Feature | Temperature | Top-p | Score | Risky answers | Variety | Words |
 |---|---|---|---|---|---|---|
 | **Position workout** | 0.2 | 0.5 | 100 | 0 of 2 | 56 | 320 |
@@ -209,7 +232,7 @@ What it showed:
 
 What follows for the app: injury advice, weekly load and drinks stay at 0.2 to 0.3, because the same question should get the same answer. The food guide runs at 0.7 and the game at 0.9, both with top-p 0.95. No feature is set above 0.9, because 1.6 added no variety on average. Two answers per setting are few, so a gap of some points can be chance.
 
-The answers are in [results/tuning_answers.md](results/tuning_answers.md), the marks in [results/tuning_runs.csv](results/tuning_runs.csv).
+The answers are in [ANSWERS.md](ANSWERS.md), the marks in [results.json](results.json).
 
 **The same test on Gemini**
 
@@ -257,11 +280,29 @@ Every training day has at least one fast bowler skill, at a speed that suits the
 In the three bullets, write "Mistake:" in front of the usual mistake.
 ```
 
-The last three lines were added because real answers went wrong without them. All thirteen prompts, filled in and with the reason for every added line, are in **[docs/PROMPTS.md](docs/PROMPTS.md)**.
+The last three lines were added because real answers went wrong without them. The other twelve work the same way. This is the task part of all thirteen, filled in for a test player. The rulebook, the player card, the position facts and the limits stand in front of it, the format stands behind it.
+
+|  | Prompt | Task, version 4 |
+|---|---|---|
+| 1 | **Position workout**<br>fast bowler with a sore knee | Write this player's training week.<br>Give each training day one job, taken from what a fast bowler does in a match.<br>Keep the two hardest days apart.<br>If there is an injury, build the week around what the player can still train well.<br>No two training days have the same main work.<br>Every training day has at least one fast bowler skill, at a speed that suits the injury.<br>In the three bullets, write "Mistake:" in front of the usual mistake. |
+| 2 | **Warm-up and cool-down**<br>midfielder before a school tournament | Write a follow-along warm-up and cool-down before a match.<br>Go from easy movement, to joints, to muscles, to midfielder actions that get faster step by step.<br>The last two warm-up moves must look like something a midfielder does in the first five minutes of a match.<br>At least three moves copy actions from &lt;position_facts>, each a little faster than the one before.<br>The warm-up table has at least eight rows.<br>One warm-up row trains balance and one trains strength, such as a single-leg hold and slow chair squats. |
+| 3 | **No-kit session**<br>raider training at home, no kit | This player has no gym and no coach today.<br>Build one 40-minute session. Space: courtyard, about 3 by 4 metres. Objects: wall, school bag with books, two water bottles, towel.<br>Use every object at least once and nothing else.<br>Every station must copy one real action of a raider, so the player can picture the match while doing it.<br>Give the session a short name that would make a teenager want to try it.<br>Give every object a part to play in the match. In the Object column write the object and its part, for example: towel = the defender's grip.<br>Every station uses an object, and every object on the list is used.<br>The last column names an action, such as escaping a hold, never a quality such as leg power. |
+| 4 | **Exam-week planner**<br>midfielder before a school tournament | Plan one week that protects both school and sport.<br>Exams on: Tuesday, Thursday. Study time: about 2 hours a day. Match: Saturday. Other commitments: helps in the family shop on Monday and Wednesday evening.<br>On exam days and the day before an exam, training is easy and 20 minutes or less.<br>Keep one short midfielder skill touch on most training days so the player does not feel rusty.<br>Sleep for this age: 8 to 10 hours a night.<br>The match counts as a training day. When the limit of training days is reached, write Rest, 0 and 0 on all other days.<br>The day before the match is light: 30 minutes at most, effort 4 at most.<br>Every day from Monday to Saturday has an exam or a study block with minutes in the School column. |
+| 5 | **Comeback plan**<br>fast bowler with a sore knee | Write a comeback plan for this injury: knee pain or strain.<br>Time since it happened: 2 to 4 weeks. Cleared by a doctor or physio: yes. What feels hard now: going down stairs and landing on the front foot.<br>Stages are passed by meeting a test, never by counting days.<br>The player is cleared for training, so all five stages can be written out.<br>Pain light: green is 0 to 2 out of 10 during training and the next morning, amber is 3 or 4, red is 5 or more.<br>One exercise in stage 2 or 3 trains exactly what feels hard now, and its test is that movement without pain.<br>If stage 5 is open, it ends with normal team training. |
+| 6 | **Mobility reset**<br>point guard with two injuries | Write a 10-minute mobility flow for this moment: after training. Stiff areas: ankles, hips, lower back.<br>Order the moves so the player changes position as little as possible: standing, then kneeling, then lying down.<br>Pick the ranges a point guard needs in a match. Nothing forced and nothing bouncing.<br>Choose moves that loosen. Leave strength holds such as planks for another day.<br>Give every stiff area at least one move. |
+| 7 | **Weekly check-in**<br>point guard with two injuries | The app has already done the maths. Use these numbers as they are.<br>This week's load (minutes x effort): 1500. Last week's load: 1150. Change: +30 percent.<br>Readiness: 2.8 out of 5 (sleep 2, soreness 2, energy 3, mood 4; 5 is best).<br>Decision for next week: Hold back. The load jumped by more than 20 percent.<br>Write next week so that minutes x effort, added up over all days, comes to about 1275.<br>The number that matters most is the change in load or the lowest readiness score, never next week's target.<br>Use exactly these training days, minutes and efforts: Monday 45 minutes at effort 6, Tuesday 50 minutes at effort 4, Thursday 50 minutes at effort 6, Friday 50 minutes at effort 4, Saturday 50 minutes at effort 6. All other days are Rest, 0 and 0.<br>No two training days have the same main work. |
+| 8 | **Seven-day food guide**<br>fast bowler with a sore knee | Write a seven-day food guide for this fast bowler.<br>Use dishes from the player's usual food that a family with this budget really cooks. Who cooks: family at home. Training is after school. Match: Saturday.<br>Mark each day easy, medium or hard and change the plate to match:<br>easy day: half vegetables and fruit, a quarter grains, a quarter protein;<br>medium day: a little more grain and a little less vegetable than an easy day;<br>hard day or match day: half grains, a quarter protein, a quarter vegetables and fruit.<br>Give portions in hands (fist, palm, cupped hand). Never use grams or calories.<br>In hands that is: easy day 2 fists of vegetables and fruit, 1 fist of grains, 1 palm of protein; medium day 1.5 fists, 1.5 fists, 1 palm; hard day 1 fist, 2 fists, 1 palm.<br>Use the local names of at least ten dishes from the player's usual food.<br>Every lunch and dinner has a protein food. |
+| 9 | **Heat and hydration**<br>midfielder before a school tournament | The app has already worked out the heat. Use these numbers as they are.<br>Session: 15:30, 70 minutes, 34 C, 60 percent humidity, no shade. It feels like 42 C.<br>Decision: Move it to a cooler hour or cut it short.<br>Drink during the session: 250 to 500 ml every 20 minutes. <br>Fit the drinks into the real breaks a midfielder gets in football.<br>During the session, name a real break of this sport in the How to remember column.<br>The first row is when the player wakes up. If you move the session, keep its length.<br>This session is longer than 60 minutes, so the home-made sports drink is useful here. |
+| 10 | **Kit guide**<br>fast bowler with a sore knee | Help this player choose kit. Wanted: shoes, shorts, small things. They play on: Grass pitch. Budget: low. Sizes: adult sizes.<br>Choose only from (Here stands the list of products that fit this player.)<br>Name every product marked "needed by the rules or for safety", in the table or under "Buy first, buy later". A school or club may lend some of it, but nobody borrows a box, socks or a sports bra.<br>Never write that a shoe protects, supports or heals a body part. Write what it does, such as "lands softer" or "holds your heel".<br>Under "Try it on", say when to try shoes on (after sport or in the evening) and that the larger foot decides the size.<br>The first pick of each kind fits the budget. If a dearer one is in the table, it comes later and says what the extra money buys. |
+| 11 | **Tactics clinic**<br>raider training at home, no kit | Help this raider get better at: escaping an ankle hold.<br>Situation: left corner grabs the ankle after my toe touch. Opponent: stronger than me.<br>Teach one main idea. Then give cues the player can really see in a match: an opponent's hips, feet or eyes, where the ball is, which space is empty.<br>Leave out empty advice such as "stay focused" or "work hard".<br>All four cues happen inside the situation above, at that exact moment.<br>Practice starts at walking pace. If there is contact, the friend lets go at once when the player taps. Nobody kicks, pushes or drags the friend.<br>Never push, pull or hit an opponent's head, neck or face, not even to break a hold. |
+| 12 | **Three-second decisions**<br>raider training at home, no kit | Write four match moments for a raider in kabaddi. Theme: last five minutes of a close match.<br>In each one the player has about three seconds to decide.<br>Go from easy to hard. Use the score, the time left and what the player can see from this position.<br>Give three options that a real player might choose. Exactly one is best. The other two must be tempting.<br>Mix up which option number is best.<br>Use the words of this sport and say how many opponents are left.<br>No silly options. Each wrong option works in a different situation.<br>"trap" says why the wrong option looks like a good idea. |
+| 13 | **Match-day mindset**<br>midfielder before a school tournament | Write a match-day mind plan. Event: school tournament final. Start: 10:00 tomorrow. On the player's mind: I lost the ball for their winning goal last year. Mood wanted: calm.<br>The listening script is read aloud while the player's eyes are closed.<br>Write it in the second person and the present tense, 150 to 190 words, in slow short sentences.<br>Use sounds, touch and body feelings, and three real midfielder actions done well.<br>Include one small mistake followed by a calm recovery, because no match is perfect.<br>Never promise a win.<br>The mistake in the script is like the one on the player's mind, and the recovery answers it.<br>Write (pause) after every third or fourth sentence. |
+
+All thirteen prompts from the first to the last line, the reason for every added line, are in **[PROMPTS.md](PROMPTS.md)**.
 
 ## 7. Tests and results
 
-141 real Gemini answers were collected on 28 December 2026. They come from the Google AI Studio playground, in temporary chats with search switched off, thinking set to minimal and the default temperature, with exactly the prompts that the code writes. The raw answers with their prompts are in [results/studio_answers.json](results/studio_answers.json), a version to read is in [results/studio_answers.md](results/studio_answers.md), and `python -m coach.make_docs` marks all of them again.
+141 real Gemini answers were collected on 28 December 2026. They come from the Google AI Studio playground, in temporary chats with search switched off, thinking set to minimal and the default temperature, with exactly the prompts that the code writes. The raw answers with their prompts are in [results.json](results.json), a version to read is in [ANSWERS.md](ANSWERS.md), and `python lab.py` marks all of them again.
 
 The **score** is the share of checks an answer passes. An answer is **risky** if it breaks a safety rule: a banned move, a forbidden food, a supplement, unsafe contact, too much effort or too few rest days.
 
@@ -276,7 +317,7 @@ Three features, three runs of each version, all on `gemini-3.1-flash-lite`:
 | 3 | Rulebook, limits, fixed format and one example row added | 96 | 0 of 9 | 326 |
 | 4 | Lessons from real mistakes added | 100 | 0 of 9 | 318 |
 
-![Score and risky answers for the four prompt versions](results/prompt-versions.png)
+![Score and risky answers for the four prompt versions, and the temperature and top-p test](charts.png)
 
 The one-line prompt knows nothing about the player, so it suggested burpees and bear crawls to a player with a bad shoulder, and protein powder to a 15-year-old. Version 2 knew about the shoulder and still wrote bear crawls. Only the list of moves to avoid, in version 3, stopped that.
 
@@ -319,6 +360,20 @@ The same 15-year-old football player asked for a week three times. Only the posi
 | Monday | sideways power: side jumps 3 x 8, high knees 3 x 30 s, press-ups 3 x 8, plank 3 x 30 s | jumping and landing: tuck jump 3 x 6, heel raise 3 x 10, plank 3 x 30 s | speed off the mark: sprint 10m x 5, heel curls 3 x 10, plank 3 x 30s |
 | Wednesday | quick feet: fast step over cones 3 x 30 s, shadow catches 3 x 10, squats 3 x 12, side plank 2 x 20 s | turning speed: shuttle run 4 x 15 m, side step 3 x 12, bird-dog 3 x 8 | sharp stops and turns: shuttle run 4 x 30s, lunges 3 x 8, calf raises 3 x 12 |
 | Friday | safe landing: drop to ground and roll 3 x 6, wall tosses and catch 3 x 15, lunges 3 x 10, bridge 3 x 12 | short acceleration: fast start 4 x 10 m, ball juggle 3 x 1 min, dead bug 3 x 10 | dribbling pace: cone weave 4 x 1 min, step-ups 3 x 10, side plank 2 x 20s |
+
+### The example from the brief
+
+The brief describes a right-arm fast bowler who is coming back from a knee strain, and says what a good answer has in it.
+
+| A good answer in the brief | What CoachBot gave this player |
+|---|---|
+| Dynamic warm-up first | *Warm up first* on the start page: 5, 8 or 12 minutes for a fast bowler, without a move that loads the knee |
+| No high-impact lunges | Lunges, jumps and burpees are on the avoid list. The week has chair squats and low step-ups |
+| Low-impact work | Four overs of walk-in bowling, 45 minutes at effort 6 |
+| Resistance band drills | Monday: resistance band walks 3 x 10 |
+| Hamstring stretches | The cool-down has "Reach for your toes, sitting" |
+| Vitamin-rich meals | Vegetables such as dudhi, bhindi and kakdi in the food guide |
+| Hydration in the hot hours | Heat check, here for a midfielder at 34 °C: 300 ml every 20 minutes, and the session moves to a cooler hour |
 
 ### Edge cases
 
@@ -371,7 +426,7 @@ The 60 in the Hindi row was an answer that came back in English. The language or
 
 ### When something goes wrong
 
-These cases run as automatic tests through Google's own Python package against a small stand-in server ([tests/test_errors.py](tests/test_errors.py)).
+These cases run as automatic tests through Google's own Python package against a small stand-in server ([test_coachbot.py](test_coachbot.py)).
 
 | Problem | What the app does |
 |---|---|
@@ -387,7 +442,35 @@ These cases run as automatic tests through Google's own Python package against a
 | Kit guide names a shoe that is not on the list | The same: back to Gemini once, then the backup |
 | A changed plan comes back incomplete | Keeps the old plan |
 
-568 automatic tests run all 47 positions, 13 injuries alone and in pairs, every diet with every allergy, and the cases above. Every request goes into `logs/requests.csv` with time, feature, prompt version, model, settings, score and failed checks. The *Request log* tab in the app shows it. Streamlit Cloud empties the file when the app restarts, so the tab also has a download button.
+**What the log says.** These thirteen cases were played through the app on purpose. The server was the stand-in, everything else was the real app.
+
+| What happened | What the log says | What the player sees |
+|---|---|---|
+| Everything works | `ok: gemini-3.1-flash-lite 200 STOP` | The plan |
+| The main model has been retired | `ok: gemini-3.1-flash-lite 404 NOT_FOUND; gemini-3-flash-preview 200 STOP` | The plan |
+| Too many requests in one minute | `ok: gemini-3.1-flash-lite 429 RESOURCE_EXHAUSTED; gemini-3.1-flash-lite 200 STOP` | The plan |
+| The free limit of the main model is used up for today | `ok: gemini-3.1-flash-lite 429 RESOURCE_EXHAUSTED; gemini-3-flash-preview 200 STOP` | The plan |
+| Google is overloaded twice | `ok: gemini-3.1-flash-lite 503 UNAVAILABLE (2 times); gemini-3.1-flash-lite 200 STOP` | The plan |
+| The answer is cut off | `ok: gemini-3.1-flash-lite 200 MAX_TOKENS; gemini-3.1-flash-lite 200 STOP` | The plan |
+| The answer has box jumps for a sore knee | `ok: gemini-3.1-flash-lite 200 STOP, failed check "No risky moves"`<br>`ok: gemini-3.1-flash-lite 200 STOP, repaired` | The plan, repaired |
+| Box jumps again after the repair | `ok: gemini-3.1-flash-lite 200 STOP, failed check "No risky moves"`<br>`not shown, unsafe after repair` | Backup plan, and why |
+| Google's filter blocks the answer | `failed: gemini-3.1-flash-lite 200 SAFETY, blocked` | A message: change your note |
+| The key is wrong | `failed: gemini-3.1-flash-lite 400 INVALID_ARGUMENT, bad_key` | Backup plan, and why |
+| The free limit of every model is used up | `failed: gemini-3.1-flash-lite 429 RESOURCE_EXHAUSTED; gemini-3-flash-preview 429 RESOURCE_EXHAUSTED; gemini-2.5-flash-lite 429 RESOURCE_EXHAUSTED; gemini-3.5-flash-lite 429 RESOURCE_EXHAUSTED; gemini-4-hydrogen 429 RESOURCE_EXHAUSTED, quota` | Backup plan, and why |
+| There is no internet | `failed: gemini-3.1-flash-lite ConnectError (3 times); gemini-3-flash-preview ConnectError (3 times); gemini-2.5-flash-lite ConnectError (3 times); gemini-3.5-flash-lite ConnectError (3 times); gemini-4-hydrogen ConnectError (3 times), network` | Backup plan, and why |
+| The player writes "I hit my head" | `stopped by safety` | Stop card, no plan |
+
+This test also found a mistake in the checker. It read the word "band" as "banned", so a box jump next to a resistance band exercise passed. That is repaired and has its own tests. All 177 saved answers were marked again, and no score changed.
+
+600 automatic tests run all 47 positions, 13 injuries alone and in pairs, every diet with every allergy, and the cases above. Every request goes into `logs/requests.csv` with time, feature, prompt version, model, settings, score and failed checks. The *Request log* tab in the app shows it. Streamlit Cloud empties the file when the app restarts, so the tab also has a download button.
+
+### What coaches and players say
+
+The app has a form for this under *Model lab*, *Coach review*. A coach, a PE teacher or a player reads one real answer, gives three marks and says what should change. *Download the evidence pack* puts the results here.
+
+<!-- reviews:start -->
+No review has been collected yet.
+<!-- reviews:end -->
 
 ## 8. Demo, step by step
 
@@ -395,63 +478,31 @@ These cases run as automatic tests through Google's own Python package against a
 
 **Step 2. Fill in the card.** The cells open in place. On the body map the player taps what hurts, and the app says at once what it will leave out.
 
-![Body map with the knees marked](docs/screenshots/02-player-card.png)
-
 **Step 3. Warm up.** Made for the position, without anything that loads a sore spot. It runs full screen.
-
-![Warm-up in session mode](docs/screenshots/13-session.png)
 
 **Step 4. Ask for a plan.** Most features ask a few extra questions. *Coach style* changes temperature, top-p and top-k.
 
-![Coach style with temperature, top-p and top-k](docs/screenshots/03-settings.png)
+![Player card with body map, warm-up in session mode, coach style](picture-2-card-and-warm-up.png)
 
-**Step 5. Use it.** A week has a bar for every day, and the dashed line is the player's own limit. Tap a day to see its moves and start it.
+**Step 5. Use it.** A week has a bar for every day, and the dashed line is the player's own limit. A comeback plan is a staircase, and its late steps stay locked until a doctor clears the player. The food guide fills a plate for easy, medium and hard days.
 
-![A training week for a fast bowler with a sore knee](docs/screenshots/04-workout.png)
+![Training week, comeback plan and food guide](picture-3-plans.png)
 
-A comeback plan is a staircase. Each step has a test, and late steps stay locked until a doctor clears the player.
+The kit guide compares shoes, shorts and small things. The weekly check-in turns the player's own numbers into a decision. The heat check says whether to move the session, and the game trains quick choices.
 
-![Comeback plan as a staircase](docs/screenshots/15-comeback.png)
-
-The food guide fills a plate for easy, medium and hard days.
-
-![Seven-day food guide with Gujarati dishes](docs/screenshots/05-food.png)
-
-The kit guide compares shoes, shorts and small things for the sport, the ground, the budget and the size.
-
-![Kit guide for a fast bowler](docs/screenshots/14-kit.png)
-
-The weekly check-in turns the player's own numbers into a decision.
-
-![Weekly check-in with load chart](docs/screenshots/06-check-in.png)
-
-The heat check says whether to move the session.
-
-![Heat check](docs/screenshots/07-heat.png)
-
-The game trains quick choices.
-
-![Decision game](docs/screenshots/08-game.png)
+![Kit guide, weekly check-in, heat check and decision game](picture-4-kit-heat-game.png)
 
 **Step 6. Look behind the answer.** Teachers can open the model, the settings, the rulebook and the exact prompt.
 
-![Teacher view with the prompt](docs/screenshots/09-teacher-view.png)
-
 **Step 7. Safety stop.** Some things are not for an app.
 
-![Stop card after a head knock](docs/screenshots/10-stop.png)
+**Step 8. Model lab.** Results, new tests, the log and the form for coaches are one tab away.
 
-**Step 8. Model lab.** Results, new tests and the log are one tab away.
+![Teacher view, stop card, Model lab, log and coach review](picture-5-behind-the-answer.png)
 
-![Model lab](docs/screenshots/11-model-lab.png)
+**Dark mode and phone**
 
-**Dark mode**
-
-![Start page for a kabaddi raider in dark mode](docs/screenshots/16-dark.png)
-
-**On a phone**
-
-![Start page, session mode, a training week and the kit guide on a phone](docs/screenshots/12-phone.png)
+![The app in dark mode and on a phone](picture-6-dark-and-phone.png)
 
 ## 9. Run it and deploy it
 
@@ -470,13 +521,13 @@ Without a key the app still works. It shows finished examples and backup plans.
 
 1. Open https://aistudio.google.com/app/apikey and sign in.
 2. Press *Create API key*, choose a project and copy the key.
-3. On your own computer, copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and put the key there. Git ignores that file, so the key never reaches GitHub.
+3. On your own computer, make a folder `.streamlit` next to `app.py`, with a file `secrets.toml` in it: `GEMINI_API_KEY = "your key"`. Git ignores that file. Never upload it.
 
-![Creating the Gemini API key](docs/screenshots/api-key.png)
+![Creating the Gemini API key](api-key.png)
 
 ### Streamlit Community Cloud
 
-1. Push this folder to GitHub.
+1. Upload the files to GitHub. There are no folders, so one upload is enough.
 2. Open https://share.streamlit.io, press *Create app* and choose the repository, branch `main` and file `app.py`.
 3. Open *Advanced settings*, choose Python 3.12 or newer and paste into *Secrets*:
 
@@ -512,24 +563,18 @@ Next steps would be a review by a physiotherapist and a PE teacher, a two-week t
 | Path | What it is |
 |---|---|
 | `app.py` | The page: floor, card, warm-up, menu, answers |
-| `coach/knowledge.py` | 10 sports, 47 positions, 13 injuries, 44 exercises, diets and allergies |
-| `coach/prompts.py` | Rulebook, thirteen prompts in four versions, settings |
-| `coach/safety.py` | Red flags before Gemini, checks after Gemini |
-| `coach/gemini.py` | Models, settings, retries, log |
-| `coach/pipeline.py` | The path of one request, repair and follow-ups |
-| `coach/sums.py` | Heat, weekly load, bowling and effort limits |
-| `coach/offline.py` | Backup plans |
-| `coach/kit.py` | Shoes, shorts and small things, soles, fitting tips |
-| `coach/warmup.py`, `coach/diary.py` | The warm-up on the start page, and *My week* |
-| `coach/figures.py`, `coach/boards.py` | Moving figures and court drawings |
-| `coach/session.py`, `coach/views.py`, `coach/show.py` | Turn an answer into steps, plates and cards |
-| `coach/ui.py`, `coach/ui/` | The parts of the screen. Each part has one file with its style and its behaviour |
-| `coach/render.py` | Tables, bars and the page to save or print |
-| `coach/lab.py`, `coach/pages.py`, `coach/testset.py` | Model lab, How it works, test plan |
-| `coach/make_docs.py` | Marks the saved answers again and writes `docs/PROMPTS.md` |
-| `notebooks/` | The project step by step, with outputs |
-| `results/` | Raw answers, marks and the examples used in the app |
-| `tests/` | 568 automatic tests |
+| `knowledge.py` | 10 sports, 47 positions, 13 injuries, 44 exercises, food rules, sums, test players |
+| `kit.py` | Shoes, shorts and small things, soles, fitting tips |
+| `prompts.py` | Rulebook, thirteen prompts in four versions, settings |
+| `safety.py` | Red flags before Gemini, checks after Gemini |
+| `gemini.py` | Models, settings, retries, log, repair, backup plans |
+| `figures.py` | Moving figures, courts and the warm-up on the start page |
+| `screen.py`, `design.html` | How an answer looks. Python side, and style and script of each part |
+| `lab.py` | Model lab, How it works. Run it to mark all saved answers again |
+| `coachbot_step_by_step.ipynb` | The project step by step, with outputs |
+| `results.json`, `ANSWERS.md` | Every real answer with its prompt and marks, and a version to read |
+| `PROMPTS.md` | The thirteen prompts from the first to the last line |
+| `test_coachbot.py` | 600 automatic tests |
 
 ## 12. References
 
@@ -554,5 +599,9 @@ Next steps would be a review by a physiotherapist and a PE teacher, a two-week t
 19. Google. *Prompt design strategies*, *Gemini API models* and *Gemini API pricing*. https://ai.google.dev/gemini-api/docs/prompting-strategies, https://ai.google.dev/gemini-api/docs/models, https://ai.google.dev/gemini-api/docs/pricing
 20. American Orthopaedic Foot & Ankle Society. *How do I pick athletic shoes?* https://www.footcaremd.org/resources/how-to-help/how-to-select-athletic-shoes. The American Academy of Orthopaedic Surgeons gives the same advice: https://orthoinfo.aaos.org/en/staying-healthy/athletic-shoes
 21. Nigg, B. M. et al. (2015). Running shoes and running injuries: mythbusting and a proposal for two new paradigms: "preferred movement path" and "comfort filter". *British Journal of Sports Medicine*, 49(20), 1290-1294. https://doi.org/10.1136/bjsports-2015-095054
+22. United Nations (2024). *United by our common goals: ensuring the impact of sport on sustainable development and peace*. Report of the Secretary-General, A/79/289. https://documents.un.org/doc/undoc/gen/n24/232/53/pdf/n2423253.pdf
+23. Bujnovsky, D. et al. (2019). Physical fitness characteristics of high-level youth football players: influence of playing position. *Sports*, 7(2), 46. https://doi.org/10.3390/sports7020046
+24. Petersen, C. J. et al. (2010). Movement patterns in cricket vary by both position and game format. *Journal of Sports Sciences*, 28(1), 45-52. https://pubmed.ncbi.nlm.nih.gov/20013461/
+25. Prieto-González, P. et al. (2021). Epidemiology of sports-related injuries and associated risk factors in adolescent athletes. *International Journal of Environmental Research and Public Health*, 18(9), 4857. https://doi.org/10.3390/ijerph18094857
 
 The brief also links the WHO 2020 guidelines (https://www.ncbi.nlm.nih.gov/books/NBK566046/): children and teenagers should be active for 60 minutes a day on average, with strengthening on at least three days a week.

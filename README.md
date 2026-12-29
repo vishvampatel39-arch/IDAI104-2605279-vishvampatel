@@ -605,3 +605,5 @@ Next steps would be a review by a physiotherapist and a PE teacher, a two-week t
 25. Prieto-González, P. et al. (2021). Epidemiology of sports-related injuries and associated risk factors in adolescent athletes. *International Journal of Environmental Research and Public Health*, 18(9), 4857. https://doi.org/10.3390/ijerph18094857
 
 The brief also links the WHO 2020 guidelines (https://www.ncbi.nlm.nih.gov/books/NBK566046/): children and teenagers should be active for 60 minutes a day on average, with strengthening on at least three days a week.
+
+streamlit link:*https://idai104265279-vishvampatel-i9e7rrjbp5zxn2qygjdobj.streamlit.app/*

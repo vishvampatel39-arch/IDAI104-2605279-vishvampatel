@@ -518,6 +518,7 @@ streamlit run app.py
 Without a key the app still works. It shows finished examples and backup plans.
 
 ### Gemini API key
+<img width="1920" height="1080" alt="Screenshot 2026-12-30 075241" src="https://github.com/user-attachments/assets/4b3f6221-80d1-4ae2-876c-cc44e08cbb13" />
 
 1. Open https://aistudio.google.com/app/apikey and sign in.
 2. Press *Create API key*, choose a project and copy the key.

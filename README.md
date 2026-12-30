@@ -6,7 +6,7 @@ Drawn figures show every move, and a session runs full screen with a clock, so t
 
 | | |
 |---|---|
-| Live app | https://idai104-2605279-vishvampatel-m4dytzxvnuk73tksq9tdn5.streamlit.app |
+| Live app|https://idai104265279-vishvampatel-i9e7rrjbp5zxn2qygjdobj.streamlit.app/ |
 | Notebook | [coachbot_step_by_step.ipynb](coachbot_step_by_step.ipynb) |
 | App code | [app.py](app.py) and the files listed in [section 11](#11-files) |
 | Student | Vishvam Patel, registration number 2605279 |

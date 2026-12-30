@@ -786,9 +786,9 @@ export default function ({ data, parentElement }) {
 /* Scrolls to the feature after a button outside the menu has chosen it. */
 export default function ({ data, parentElement }) {
   const box = parentElement.querySelector(".jump"), before = box.n;
-  box.n = data.n; if (before === undefined || data.n <= before) return;
+  box.n = data.n; if (!data.arrived && (before === undefined || data.n <= before)) return;
   const plan = document.querySelector('[class*="st-key-work_"]');
-  if (plan) setTimeout(() => plan.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }), 150);
+  if (plan) setTimeout(() => plan.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }), data.arrived ? 1100 : 150);
 }
 </script>
 

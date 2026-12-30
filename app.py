@@ -276,6 +276,7 @@ def menu_section(p):
     with st.container(key="menubox"):
         st.header("What do you need today?")
         screen.menu(p, S.feature, S.menu_n, menu_pick)
+        st.page_link(ADVISOR, label="Something else? Ask the AI advisor", icon=":material/forum:")
 
 
 # ---------------------------------------------------------------------------
@@ -619,14 +620,69 @@ def coach_page():
     warm_section(p)
     menu_section(p)
     work_section(p)
-    screen.jump(S.jump_n)
+    screen.jump(S.jump_n, S.pop("arrived", False))
     connected = "Connected to Gemini." if CLIENT else "No Gemini key yet, so you get backup plans and saved examples."
     st.html(f"<footer class='cb-foot'>CoachBot AI gives general training advice for players aged 10 to 18. It does not replace a doctor, physio or coach. "
             f"It never asks for your name or school. {connected}</footer>")
 
 
+# ---------------------------------------------------------------------------
+# AI advisor
+# ---------------------------------------------------------------------------
+
+STARTERS = ["How do I get faster for my position?", "What should I eat before a match?", "How do I calm my nerves?", "How much rest do I need?"]
+
+
+def open_feature(key):
+    go_to(key)
+    S.leave_advisor = S.arrived = True
+
+
+def advisor_page():
+    """Ask anything about sport. Every answer is written for the player on the card and checked like a plan."""
+    if S.pop("leave_advisor", False):
+        st.switch_page(COACH)
+    p, talk = current_player(), S.setdefault("advisor", [])
+    st.title("AI advisor")
+    injuries = ", ".join(p["injuries"]).lower() or "no injuries"
+    st.write(f"Ask anything about training, food, kit, sleep or nerves. The answer is for the player on your card: **{screen.spoken(p)}, {(p['other_sport'] or p['sport']).lower()}, age {p['age']}, {injuries}**.")
+    if not player_ready(p):
+        return
+    question = None
+    if not talk:
+        with st.container(horizontal=True):
+            for n, text in enumerate(STARTERS):
+                if st.button(text, key=f"starter_{n}"):
+                    question = text
+    for n, (asked, kind, text) in enumerate(talk):
+        with st.chat_message("user", avatar=":material/person:"):
+            st.write(asked)
+        with st.chat_message("assistant", avatar=screen.DESIGN["icon"]):
+            if kind == "stopped":
+                st.html(screen.stop_card(text.title, text.message))
+                continue
+            st.write(text)
+            if kind == "backup":
+                st.caption("From the app's own lists, because there is no safe answer from Gemini right now.")
+            key = gemini.topic(asked)
+            st.button(f"Open {prompts.FEATURES[key].name.lower()}", key=f"open_{n}", on_click=open_feature, args=(key,), icon=":material/arrow_forward:")
+    if talk and st.button("Start again", key="advisor_clear", type="tertiary"):
+        talk.clear()
+        st.rerun()
+    st.caption("General advice for young players. It does not replace a doctor, physio or coach. Do not write your name or school.")
+    question = st.chat_input("Ask your question", max_chars=300) or question
+    if question and allow_request():
+        with st.spinner("Your advisor is thinking"):
+            kind, text = gemini.advise(CLIENT, p, question, [(a, t) for a, how, t in talk if how != "stopped"])
+        talk.append((question, kind, text))
+        st.rerun()
+
+
+COACH = st.Page(coach_page, title="Coach", icon=":material/sports:", default=True)
+ADVISOR = st.Page(advisor_page, title="AI advisor", icon=":material/forum:", url_path="advisor")
 pages = [
-    st.Page(coach_page, title="Coach", icon=":material/sports:", default=True),
+    COACH,
+    ADVISOR,
     st.Page(lambda: lab_page(CLIENT), title="Model lab", icon=":material/science:", url_path="lab"),
     st.Page(about_page, title="How it works", icon=":material/menu_book:", url_path="about"),
 ]

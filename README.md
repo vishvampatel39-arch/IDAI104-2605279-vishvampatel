@@ -6,7 +6,7 @@ Drawn figures show every move, and a session runs full screen with a clock, so t
 
 | | |
 |---|---|
-| Live app | https://idai104265279-vishvampatel-i9e7rrjbp5zxn2qygjdobj.streamlit.app/ |
+| Live app | https://idai104-2605279-vishvampatel-m4dytzxvnuk73tksq9tdn5.streamlit.app |
 | Notebook | [coachbot_step_by_step.ipynb](coachbot_step_by_step.ipynb) |
 | App code | [app.py](app.py) and the files listed in [section 11](#11-files) |
 | Student | Vishvam Patel, registration number 2605279 |
@@ -149,6 +149,7 @@ The first version of CoachBot was a form with a long text under it. This one is 
 | Session mode | Puts the phone down. Figure, large clock, beeps, voice and the next move fill the screen | Hands and eyes are busy during training |
 | A view for each plan | Walks through a week, a staircase, plates, glasses on a timeline, cue cards or a script | A table of text is hard to use on a pitch |
 | Kit guide | Compares shoes, shorts and small things on cards | Families want to see more than one choice |
+| AI advisor | Asks anything about sport in a chat. Every answer uses the player card, goes through the same safety checks and links to the feature that goes deeper | Not every question fits one of the thirteen features |
 | My week | Says how hard a session was and whether it hurt. The weekly check-in reads these numbers | The load is added up by the app, not from memory |
 
 The figures are drawn by code from the angles of the joints ([figures.py](figures.py), 111 moves). There are no stock photos. All parts work with the keyboard, follow the light or dark setting of the phone and stand still for people who switched off motion. The parts are small Streamlit components ([design.html](design.html)) without extra packages.
@@ -462,7 +463,7 @@ These cases run as automatic tests through Google's own Python package against a
 
 This test also found a mistake in the checker. It read the word "band" as "banned", so a box jump next to a resistance band exercise passed. That is repaired and has its own tests. All 177 saved answers were marked again, and no score changed.
 
-600 automatic tests run all 47 positions, 13 injuries alone and in pairs, every diet with every allergy, and the cases above. Every request goes into `logs/requests.csv` with time, feature, prompt version, model, settings, score and failed checks. The *Request log* tab in the app shows it. Streamlit Cloud empties the file when the app restarts, so the tab also has a download button.
+603 automatic tests run all 47 positions, 13 injuries alone and in pairs, every diet with every allergy, and the cases above. Every request goes into `logs/requests.csv` with time, feature, prompt version, model, settings, score and failed checks. The *Request log* tab in the app shows it. Streamlit Cloud empties the file when the app restarts, so the tab also has a download button.
 
 ### What coaches and players say
 
@@ -488,13 +489,13 @@ No review has been collected yet.
 
 ![Training week, comeback plan and food guide](picture-3-plans.png)
 
-The kit guide compares shoes, shorts and small things. The weekly check-in turns the player's own numbers into a decision. The heat check says whether to move the session, and the game trains quick choices.
+The kit guide compares shoes, shorts and small things. The weekly check-in turns the player's own numbers into a decision. The heat check says whether to move the session, and the game trains quick choices. The AI advisor answers any other question.
 
-![Kit guide, weekly check-in, heat check and decision game](picture-4-kit-heat-game.png)
+![Kit guide, weekly check-in, heat check, decision game and AI advisor](picture-4-kit-heat-game.png)
 
 **Step 6. Look behind the answer.** Teachers can open the model, the settings, the rulebook and the exact prompt.
 
-**Step 7. Safety stop.** Some things are not for an app.
+**Step 7. Safety stop.** Some things are not for an app. The AI advisor stops at the same words.
 
 **Step 8. Model lab.** Results, new tests, the log and the form for coaches are one tab away.
 
@@ -509,8 +510,8 @@ The kit guide compares shoes, shorts and small things. The weekly check-in turns
 ### On your own computer
 
 ```bash
-git clone https://github.com/vishvampatel39-arch/IDAI103-2605279-VishvamPatel.git
-cd IDAI103-2605279-VishvamPatel
+git clone https://github.com/vishvampatel39-arch/IDAI104-2605279-vishvampatel.git
+cd IDAI104-2605279-vishvampatel
 pip install -r requirements.txt
 streamlit run app.py
 ```
@@ -518,7 +519,6 @@ streamlit run app.py
 Without a key the app still works. It shows finished examples and backup plans.
 
 ### Gemini API key
-<img width="1920" height="1080" alt="Screenshot 2026-12-30 075241" src="https://github.com/user-attachments/assets/4b3f6221-80d1-4ae2-876c-cc44e08cbb13" />
 
 1. Open https://aistudio.google.com/app/apikey and sign in.
 2. Press *Create API key*, choose a project and copy the key.
@@ -563,7 +563,7 @@ Next steps would be a review by a physiotherapist and a PE teacher, a two-week t
 
 | Path | What it is |
 |---|---|
-| `app.py` | The page: floor, card, warm-up, menu, answers |
+| `app.py` | The page: floor, card, warm-up, menu, answers, AI advisor |
 | `knowledge.py` | 10 sports, 47 positions, 13 injuries, 44 exercises, food rules, sums, test players |
 | `kit.py` | Shoes, shorts and small things, soles, fitting tips |
 | `prompts.py` | Rulebook, thirteen prompts in four versions, settings |
@@ -575,7 +575,7 @@ Next steps would be a review by a physiotherapist and a PE teacher, a two-week t
 | `coachbot_step_by_step.ipynb` | The project step by step, with outputs |
 | `results.json`, `ANSWERS.md` | Every real answer with its prompt and marks, and a version to read |
 | `PROMPTS.md` | The thirteen prompts from the first to the last line |
-| `test_coachbot.py` | 600 automatic tests |
+| `test_coachbot.py` | 603 automatic tests |
 
 ## 12. References
 
@@ -606,5 +606,3 @@ Next steps would be a review by a physiotherapist and a PE teacher, a two-week t
 25. Prieto-González, P. et al. (2021). Epidemiology of sports-related injuries and associated risk factors in adolescent athletes. *International Journal of Environmental Research and Public Health*, 18(9), 4857. https://doi.org/10.3390/ijerph18094857
 
 The brief also links the WHO 2020 guidelines (https://www.ncbi.nlm.nih.gov/books/NBK566046/): children and teenagers should be active for 60 minutes a day on average, with strengthening on at least three days a week.
-
-streamlit link:*https://idai104265279-vishvampatel-i9e7rrjbp5zxn2qygjdobj.streamlit.app/*

@@ -685,6 +685,30 @@ def test_evidence_pack_fills_in_the_readme():
     assert "went from 85 to 65" in section and "temperature 0.2 with top-p 0.9 (score 85" in section
 
 
+def test_advisor_repairs_or_replaces_a_risky_answer(fake, log_in_temp):
+    _, client = fake(answer("Add box jumps 3 x 8 to get faster."), answer("Do chair squats 3 x 10, then low step-ups."))
+    assert gemini.advise(client, BOWLER, "How do I get faster?") == ("gemini", "Do chair squats 3 x 10, then low step-ups.")
+    _, client = fake(answer("Add box jumps 3 x 8 to get faster."))
+    kind, text = gemini.advise(client, BOWLER, "How do I get faster?")
+    assert kind == "backup" and not safety.find_terms(text, ["box jump"])
+    assert "advisor" in log_in_temp.read_text() and "faster" not in log_in_temp.read_text()
+
+
+def test_advisor_knows_when_to_stop(fake):
+    server, client = fake(answer("Run 3 sets of sprints."))
+    assert gemini.advise(client, BOWLER, "I hit my head and feel dizzy, can I train?")[0] == "stopped" and not server.requests
+    kind, text = gemini.advise(client, {**BOWLER, "status": "Still painful or swollen"}, "Can I run today?")
+    assert kind == "backup" and "doctor" in text
+
+
+def test_advisor_has_an_answer_without_a_key():
+    for sport, position in POSITIONS:
+        for question, key in (("What should I eat before a match?", "nutrition"), ("How do I calm my nerves?", "mindset"), ("Which shoes should I buy?", "kit"), ("How do I get stronger?", "workout")):
+            kind, text = gemini.advise(None, anyone(sport=sport, position=position, injuries=["Ankle sprain"], status="Getting better"), question)
+            assert kind == "backup" and len(text) > 60 and gemini.topic(question) == key
+            assert not gemini.advice_problems(text, anyone(injuries=["Ankle sprain"], status="Getting better"))
+
+
 def test_reviews_go_into_the_readme():
     row = lab.review("workout", "PE teacher", {"safe": 5, "fits": 4, "use": 4}, "Shorter | <b>first</b>\nday")
     pack = zipfile.ZipFile(io.BytesIO(lab.evidence_pack({}, [row])))

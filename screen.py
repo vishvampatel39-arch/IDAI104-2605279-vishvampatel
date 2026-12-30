@@ -741,9 +741,9 @@ def memory(keep, loaded, on_loaded):
 _jump = _part("jump", "jump")
 
 
-def jump(n):
-    """Moves the page down to the chosen feature when n goes up."""
-    return _jump(data={"n": n}, key="jump")
+def jump(n, arrived=False):
+    """Moves the page down to the chosen feature when n goes up, or when the player arrives from the advisor."""
+    return _jump(data={"n": n, "arrived": arrived}, key="jump")
 
 
 _busy = _part("busy", "figure", "busy")

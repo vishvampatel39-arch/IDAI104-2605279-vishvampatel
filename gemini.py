@@ -29,7 +29,7 @@ import kit
 import safety
 from knowledge import EXERCISES, INJURIES, WEEKDAYS, day_slots, position_facts, training_days
 from safety import banned_foods, effort_cap, find_food, find_terms
-from prompts import DRILL_SCHEMA, FEATURES, FINAL_VERSION, build_prompt, fill_values, repair_prompt, role
+from prompts import DRILL_SCHEMA, FEATURES, FINAL_VERSION, SYSTEM, advisor_prompt, build_prompt, fill_values, repair_prompt, role
 
 
 @dataclass(frozen=True)
@@ -783,3 +783,78 @@ def _log(answer, key, version, source):
         tokens_in=reply.tokens_in, tokens_out=reply.tokens_out, score=safety.score(answer.checks),
         failed_checks="; ".join(c.name for c in answer.checks if not c.passed), repaired=answer.repaired, tries=tries_text(reply), **settings_row(answer.settings),
     )
+
+
+# ===========================================================================
+# The AI advisor: questions about anything in sport, answered for this player
+# ===========================================================================
+
+ADVISOR = Settings(temperature=0.5, top_p=0.9, top_k=40)
+# (words in the question, feature that goes deeper)
+TOPICS = [
+    (r"knee|ankle|hurt|pain|injur|sore|strain|sprain|comeback|recover", "comeback"), (r"shoe|boot|stud|spike|short|kit|wear|buy|bat\b|racket", "kit"),
+    (r"drink|water|hot|heat|sun|sweat|hydrat", "hydration"), (r"eat|food|breakfast|lunch|dinner|snack|diet|protein|meal|hungry", "nutrition"),
+    (r"nervous|nerves|scared|afraid|pressure|focus|confiden|mind", "mindset"), (r"exam|study|homework|school", "busyweek"), (r"warm.?up|cool.?down|stretch", "warmup"),
+    (r"stiff|flexib|mobil|tight", "mobility"), (r"tired|rest|sleep|too much|how often|load", "checkin"), (r"defend|attack|beat|opponent|tactic|position|pass|score|goal", "tactics"),
+]
+
+
+def topic(question):
+    """The feature that fits a question best."""
+    return next((key for words, key in TOPICS if re.search(rf"\b(?:{words})", question, re.I)), "workout")
+
+
+def no_training(player):
+    """A player who is hurt or waiting for a doctor gets advice, but no exercises."""
+    waiting = [i for i in player["injuries"] if INJURIES[i].get("always_red")]
+    if waiting or (player["injuries"] and player["status"] == "Still painful or swollen"):
+        return f"Do not name any exercise, set or running. {(waiting or player['injuries'])[0]} has to be looked at by a doctor or physio first."
+    return ""
+
+
+def advice_problems(text, player):
+    found = safety.short_answer_problems(text, player, food=True)
+    if no_training(player) and re.search(r"\b\d+\s*(?:x|\u00d7|sets?|reps?)\b", text, re.I):
+        found.append("exercises for an injury that a doctor has to see first")
+    return found
+
+
+def advisor_backup(player, question):
+    """Advice from the app's own lists, when Gemini cannot answer."""
+    facts, name, key = position_facts(player["sport"], player["position"]), role(player), topic(question)
+    hurt = [(i, INJURIES[i]) for i in player["injuries"]]
+    if no_training(player):
+        return f"Leave training for now. {(hurt[0][0])} has to be looked at by a doctor or physio first. Show them where it hurts and when it started."
+    care = " ".join(f"{i}: safer work is {rule['swap']}. Stop if {rule['stop']}." for i, rule in hurt[:2])
+    answers = {
+        "comeback": care or "Pain that stays for more than two days needs a doctor or physio. Until then, leave out what hurts.",
+        "hydration": "Drink a glass of water when you wake up and one before training. During play, take a few mouthfuls in every break. Move the session if it is very hot.",
+        "nutrition": "Fill half of your plate with vegetables and fruit on an easy day, and half with grains on a hard day. Add one palm of protein to lunch and dinner.",
+        "kit": "Choose the sole for your ground first, then the shoe that feels good at once. Try shoes on after sport and fit the larger foot.",
+        "mindset": "Breathe out slowly five times. Then picture your first simple action in the match and do that one well.",
+        "busyweek": "Keep training to 20 minutes on exam days and the day before. Sleep comes first.",
+        "checkin": "Keep at least one full rest day a week and add no more than 10 percent from week to week.",
+    }
+    return answers.get(key) or f"A {name} deals with {facts['demands']}. Train these first: {facts['train']}. Take care of your {facts['watch']}." + (f" {care}" if care else "")
+
+
+def advise(client, player, question, talk=(), sleep=None):
+    """Answer one question. Returns (kind, text): kind is gemini, backup or stopped, and text is a Triage if it was stopped."""
+    first_look = safety.triage(player, "tactics", question)
+    if first_look.level == "red":
+        log(source="advisor", feature="advisor", status="stopped by safety", **settings_row(ADVISOR))
+        return "stopped", first_look
+    options = dict(system=SYSTEM, settings=ADVISOR, **({"sleep": sleep} if sleep else {}))
+    turns = [turn for asked, answered in talk[-4:] for turn in (user_turn(asked), model_turn(answered))]
+    turns.append(user_turn(advisor_prompt(player, question, no_training(player))))
+    for attempt in ("first", "repair"):
+        reply = ask_and_tidy(client, turns, **options)
+        problems = advice_problems(reply.text, player) if reply.ok else []
+        log(source="advisor", feature="advisor", model=reply.model, status="failed" if not reply.ok else "not shown" if problems else "ok", error=reply.kind if not reply.ok else "", finish=reply.finish, seconds=reply.seconds,
+            tokens_in=reply.tokens_in, tokens_out=reply.tokens_out, failed_checks="; ".join(problems), repaired=attempt == "repair", tries=tries_text(reply), **settings_row(ADVISOR))
+        if reply.ok and not problems:
+            return "gemini", reply.text
+        if not reply.ok:
+            break
+        turns += [model_turn(reply.text), user_turn(f"This player must not get: {', '.join(problems)}. Answer again without it, not even as an option.")]
+    return "backup", advisor_backup(player, question)

@@ -584,8 +584,9 @@ def lab_page(client):
             a, b, c = st.columns(3)
             real = frame[frame["status"] == "ok"]
             a.metric("Requests", len(frame))
-            b.metric("Average score", "none yet" if real.empty else f"{pd.to_numeric(real['score'], errors='coerce').mean():.0f}")
-            c.metric("Average time", "none yet" if real.empty else f"{pd.to_numeric(real['seconds'], errors='coerce').mean():.1f} s")
+            scores, times = (pd.to_numeric(real[name], errors="coerce").dropna() for name in ("score", "seconds"))  # the advisor gets no score
+            b.metric("Average score", "none yet" if scores.empty else f"{scores.mean():.0f}")
+            c.metric("Average time", "none yet" if times.empty else f"{times.mean():.1f} s")
             st.dataframe(frame, hide_index=True, width="stretch", height=420)
             st.download_button("Download the log (CSV)", gemini.LOG_FILE.read_bytes(), "coachbot-log.csv", "text/csv")
         else:

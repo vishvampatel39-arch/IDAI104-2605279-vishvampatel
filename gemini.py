@@ -111,7 +111,7 @@ def log(**row):
 
 def make_client(api_key, base_url=None):
     """One client, 60 second limit, retries handled below instead of inside the SDK."""
-    options = types.HttpOptions(timeout=60_000, retry_options=types.HttpRetryOptions(attempts=1), base_url=base_url)
+    options = types.HttpOptions(timeout=30_000, retry_options=types.HttpRetryOptions(attempts=1), base_url=base_url)
     return genai.Client(api_key=api_key, http_options=options)
 
 
